@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "C:\\Users\\Wiebe\\.config\\herd\\bin\\php85\\php.exe",
+      "args": [
+        "C:\\Users\\Wiebe\\Herd\\Laravel\\recycle\\artisan",
+        "boost:mcp"
+      ]
+    }
+  }
+}
