@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -11,15 +12,30 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Testaccounts voor elke rol. Wachtwoord: 123456789 (alleen om te testen).
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Nooit testaccounts met een simpel wachtwoord op de echte server.
+        if (app()->environment('production')) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $accounts = [
+            ['Klant', 'klant@recycle.test', null],
+            ['Medewerker', 'medewerker@recycle.test', Role::MEDEWERKER],
+            ['Beheerder', 'beheerder@recycle.test', Role::ADMIN],
+        ];
+
+        foreach ($accounts as [$name, $email, $role]) {
+            $user = User::updateOrCreate(
+                ['email' => $email],
+                ['name' => $name, 'password' => '123456789'],
+            );
+
+            if ($role) {
+                $user->roles()->firstOrCreate(['name' => $role]);
+            }
+        }
     }
 }

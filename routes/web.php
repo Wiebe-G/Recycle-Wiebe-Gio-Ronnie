@@ -14,4 +14,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('listings', [ListingController::class, 'store'])->name('listings.store');
 });
 
+// Medewerker (Giovanni)
+Route::middleware(['auth', 'role:medewerker'])->prefix('medewerker')->name('medewerker.')->group(function () {
+    Route::inertia('/', 'medewerker/dashboard')->name('dashboard');
+});
+
+// Beheerder (Wiebe)
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::inertia('/', 'admin/dashboard')->name('dashboard');
+});
+
 require __DIR__.'/settings.php';

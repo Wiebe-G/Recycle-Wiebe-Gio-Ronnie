@@ -57,6 +57,31 @@ class User extends Authenticatable implements PasskeyUser
         ];
     }
 
+    public function roles(): HasMany
+    {
+        return $this->hasMany(Role::class);
+    }
+
+    /**
+     * Heeft de gebruiker minstens één van deze rollen?
+     */
+    public function hasRole(string ...$roles): bool
+    {
+        return $this->roles()->whereIn('name', $roles)->exists();
+    }
+
+    /**
+     * De belangrijkste rol: admin, medewerker of klant (geen rol = klant).
+     */
+    public function mainRole(): string
+    {
+        return match (true) {
+            $this->hasRole(Role::ADMIN) => Role::ADMIN,
+            $this->hasRole(Role::MEDEWERKER) => Role::MEDEWERKER,
+            default => Role::KLANT,
+        };
+    }
+
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class, 'owner_id');
