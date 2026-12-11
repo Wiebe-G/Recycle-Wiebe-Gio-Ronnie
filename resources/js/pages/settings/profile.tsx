@@ -11,126 +11,127 @@ import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
 
 type PageProps = {
-    auth: Auth;
+	auth: Auth;
 };
 
 export default function Profile({
-    mustVerifyEmail,
-    status,
+	mustVerifyEmail,
+	status,
 }: {
-    mustVerifyEmail: boolean;
-    status?: string;
+	mustVerifyEmail: boolean;
+	status?: string;
 }) {
-    const { auth } = usePage<PageProps>().props;
+	const { auth } = usePage<PageProps>().props;
 
-    return (
-        <>
-            <Head title="Profiel" />
+	return (
+		<>
+			<Head title="Profiel" />
 
-            <h1 className="sr-only">Profiel</h1>
+			<h1 className="sr-only">Profiel</h1>
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Profiel"
-                    description="Pas je naam en e-mailadres aan"
-                />
+			<div className="space-y-6">
+				<Heading
+					variant="small"
+					title="Profiel"
+					description="Pas je naam en e-mailadres aan"
+				/>
 
-                <Form
-                    {...ProfileController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Naam</Label>
+				<Form
+					{...ProfileController.update.form()}
+					options={{
+						preserveScroll: true,
+					}}
+					className="space-y-6"
+				>
+					{({ processing, errors }) => (
+						<>
+							<div className="grid gap-2">
+								<Label htmlFor="name">Naam</Label>
 
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder="Volledige naam"
-                                />
+								<Input
+									id="name"
+									className="mt-1 block w-full"
+									defaultValue={auth.user.name}
+									name="name"
+									required
+									autoComplete="name"
+									placeholder="Volledige naam"
+								/>
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
+								<InputError
+									className="mt-2"
+									message={errors.name}
+								/>
+							</div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">E-mailadres</Label>
+							<div className="grid gap-2">
+								<Label htmlFor="email">E-mailadres</Label>
 
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder="E-mailadres"
-                                />
+								<Input
+									id="email"
+									type="email"
+									className="mt-1 block w-full"
+									defaultValue={auth.user.email}
+									name="email"
+									required
+									autoComplete="username"
+									placeholder="E-mailadres"
+								/>
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
+								<InputError
+									className="mt-2"
+									message={errors.email}
+								/>
+							</div>
 
-                            {mustVerifyEmail &&
-                                auth.user.email_verified_at === null && (
-                                    <div>
-                                        <p className="-mt-4 text-sm text-muted-foreground">
-                                            Je e-mailadres is nog niet bevestigd.{' '}
-                                            <Link
-                                                href={send()}
-                                                as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                            >
-                                                Klik hier om de bevestigingsmail
-                                                opnieuw te sturen.
-                                            </Link>
-                                        </p>
+							{mustVerifyEmail &&
+								auth.user.email_verified_at === null && (
+									<div>
+										<p className="-mt-4 text-sm text-muted-foreground">
+											Je e-mailadres is nog niet
+											bevestigd.{' '}
+											<Link
+												href={send()}
+												as="button"
+												className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+											>
+												Klik hier om de bevestigingsmail
+												opnieuw te sturen.
+											</Link>
+										</p>
 
-                                        {status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                Er is een nieuwe bevestigingslink
-                                                naar je e-mailadres gestuurd.
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
+										{status ===
+											'verification-link-sent' && (
+											<div className="mt-2 text-sm font-medium text-green-600">
+												Er is een nieuwe
+												bevestigingslink naar je
+												e-mailadres gestuurd.
+											</div>
+										)}
+									</div>
+								)}
 
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-profile-button"
-                                >
-                                    Opslaan
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
-
-        </>
-    );
+							<div className="flex items-center gap-4">
+								<Button
+									disabled={processing}
+									data-test="update-profile-button"
+								>
+									Opslaan
+								</Button>
+							</div>
+						</>
+					)}
+				</Form>
+			</div>
+		</>
+	);
 }
 
 Profile.layout = {
-    breadcrumbs: [
-        {
-            title: 'Profiel',
-            href: edit(),
-        },
-    ],
+	breadcrumbs: [
+		{
+			title: 'Profiel',
+			href: edit(),
+		},
+	],
 };

@@ -9,116 +9,116 @@ import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
 import { disable, enable } from '@/routes/two-factor';
 
 export type Props = {
-    canManageTwoFactor?: boolean;
-    requiresConfirmation?: boolean;
-    twoFactorEnabled?: boolean;
+	canManageTwoFactor?: boolean;
+	requiresConfirmation?: boolean;
+	twoFactorEnabled?: boolean;
 };
 
 export default function ManageTwoFactor(props: Props) {
-    const requiresConfirmation = props.requiresConfirmation ?? false;
-    const twoFactorEnabled = props.twoFactorEnabled ?? false;
+	const requiresConfirmation = props.requiresConfirmation ?? false;
+	const twoFactorEnabled = props.twoFactorEnabled ?? false;
 
-    const {
-        qrCodeSvg,
-        hasSetupData,
-        manualSetupKey,
-        clearSetupData,
-        clearTwoFactorAuthData,
-        fetchSetupData,
-        recoveryCodesList,
-        fetchRecoveryCodes,
-        errors,
-    } = useTwoFactorAuth();
-    const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
-    const prevTwoFactorEnabled = useRef(twoFactorEnabled);
+	const {
+		qrCodeSvg,
+		hasSetupData,
+		manualSetupKey,
+		clearSetupData,
+		clearTwoFactorAuthData,
+		fetchSetupData,
+		recoveryCodesList,
+		fetchRecoveryCodes,
+		errors,
+	} = useTwoFactorAuth();
+	const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
+	const prevTwoFactorEnabled = useRef(twoFactorEnabled);
 
-    useEffect(() => {
-        if (prevTwoFactorEnabled.current && !twoFactorEnabled) {
-            clearTwoFactorAuthData();
-        }
+	useEffect(() => {
+		if (prevTwoFactorEnabled.current && !twoFactorEnabled) {
+			clearTwoFactorAuthData();
+		}
 
-        prevTwoFactorEnabled.current = twoFactorEnabled;
-    }, [twoFactorEnabled, clearTwoFactorAuthData]);
+		prevTwoFactorEnabled.current = twoFactorEnabled;
+	}, [twoFactorEnabled, clearTwoFactorAuthData]);
 
-    if (!(props.canManageTwoFactor ?? false)) {
-        return null;
-    }
+	if (!(props.canManageTwoFactor ?? false)) {
+		return null;
+	}
 
-    return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Tweestapsverificatie"
-                description="Beheer je tweestapsverificatie"
-            />
-            {twoFactorEnabled ? (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                        Bij het inloggen vragen we om een code. Die code
-                        vind je in de authenticator-app op je telefoon.
-                    </p>
+	return (
+		<div className="space-y-6">
+			<Heading
+				variant="small"
+				title="Tweestapsverificatie"
+				description="Beheer je tweestapsverificatie"
+			/>
+			{twoFactorEnabled ? (
+				<div className="flex flex-col items-start justify-start space-y-4">
+					<p className="text-sm text-muted-foreground">
+						Bij het inloggen vragen we om een code. Die code vind je
+						in de authenticator-app op je telefoon.
+					</p>
 
-                    <div className="relative inline">
-                        <Form {...disable.form()}>
-                            {({ processing }) => (
-                                <Button
-                                    variant="destructive"
-                                    type="submit"
-                                    disabled={processing}
-                                >
-                                    2FA uitzetten
-                                </Button>
-                            )}
-                        </Form>
-                    </div>
+					<div className="relative inline">
+						<Form {...disable.form()}>
+							{({ processing }) => (
+								<Button
+									variant="destructive"
+									type="submit"
+									disabled={processing}
+								>
+									2FA uitzetten
+								</Button>
+							)}
+						</Form>
+					</div>
 
-                    <TwoFactorRecoveryCodes
-                        recoveryCodesList={recoveryCodesList}
-                        fetchRecoveryCodes={fetchRecoveryCodes}
-                        errors={errors}
-                    />
-                </div>
-            ) : (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                        Zet je tweestapsverificatie aan, dan vragen we bij het
-                        inloggen om een code. Die code vind je in een
-                        authenticator-app op je telefoon.
-                    </p>
+					<TwoFactorRecoveryCodes
+						recoveryCodesList={recoveryCodesList}
+						fetchRecoveryCodes={fetchRecoveryCodes}
+						errors={errors}
+					/>
+				</div>
+			) : (
+				<div className="flex flex-col items-start justify-start space-y-4">
+					<p className="text-sm text-muted-foreground">
+						Zet je tweestapsverificatie aan, dan vragen we bij het
+						inloggen om een code. Die code vind je in een
+						authenticator-app op je telefoon.
+					</p>
 
-                    <div>
-                        {hasSetupData ? (
-                            <Button onClick={() => setShowSetupModal(true)}>
-                                <ShieldCheck />
-                                Verder met instellen
-                            </Button>
-                        ) : (
-                            <Form
-                                {...enable.form()}
-                                onSuccess={() => setShowSetupModal(true)}
-                            >
-                                {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
-                                        2FA aanzetten
-                                    </Button>
-                                )}
-                            </Form>
-                        )}
-                    </div>
-                </div>
-            )}
+					<div>
+						{hasSetupData ? (
+							<Button onClick={() => setShowSetupModal(true)}>
+								<ShieldCheck />
+								Verder met instellen
+							</Button>
+						) : (
+							<Form
+								{...enable.form()}
+								onSuccess={() => setShowSetupModal(true)}
+							>
+								{({ processing }) => (
+									<Button type="submit" disabled={processing}>
+										2FA aanzetten
+									</Button>
+								)}
+							</Form>
+						)}
+					</div>
+				</div>
+			)}
 
-            <TwoFactorSetupModal
-                isOpen={showSetupModal}
-                onClose={() => setShowSetupModal(false)}
-                requiresConfirmation={requiresConfirmation}
-                twoFactorEnabled={twoFactorEnabled}
-                qrCodeSvg={qrCodeSvg}
-                manualSetupKey={manualSetupKey}
-                clearSetupData={clearSetupData}
-                fetchSetupData={fetchSetupData}
-                errors={errors}
-            />
-        </div>
-    );
+			<TwoFactorSetupModal
+				isOpen={showSetupModal}
+				onClose={() => setShowSetupModal(false)}
+				requiresConfirmation={requiresConfirmation}
+				twoFactorEnabled={twoFactorEnabled}
+				qrCodeSvg={qrCodeSvg}
+				manualSetupKey={manualSetupKey}
+				clearSetupData={clearSetupData}
+				fetchSetupData={fetchSetupData}
+				errors={errors}
+			/>
+		</div>
+	);
 }

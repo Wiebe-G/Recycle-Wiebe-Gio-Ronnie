@@ -19,130 +19,132 @@ type Props = {
     ManageTwoFactorProps;
 
 export default function Security(props: Props) {
-    const passwordInput = useRef<HTMLInputElement>(null);
-    const currentPasswordInput = useRef<HTMLInputElement>(null);
+	const passwordInput = useRef<HTMLInputElement>(null);
+	const currentPasswordInput = useRef<HTMLInputElement>(null);
 
-    return (
-        <>
-            <Head title="Beveiliging" />
+	return (
+		<>
+			<Head title="Beveiliging" />
 
-            <h1 className="sr-only">Beveiliging</h1>
+			<h1 className="sr-only">Beveiliging</h1>
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Wachtwoord wijzigen"
-                    description="Gebruik een lang en willekeurig wachtwoord, dan is je account veilig"
-                />
+			<div className="space-y-6">
+				<Heading
+					variant="small"
+					title="Wachtwoord wijzigen"
+					description="Gebruik een lang en willekeurig wachtwoord, dan is je account veilig"
+				/>
 
-                <Form
-                    {...SecurityController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    resetOnError={[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]}
-                    resetOnSuccess
-                    onError={(errors) => {
-                        if (errors.password) {
-                            passwordInput.current?.focus();
-                        }
+				<Form
+					{...SecurityController.update.form()}
+					options={{
+						preserveScroll: true,
+					}}
+					resetOnError={[
+						'password',
+						'password_confirmation',
+						'current_password',
+					]}
+					resetOnSuccess
+					onError={(errors) => {
+						if (errors.password) {
+							passwordInput.current?.focus();
+						}
 
-                        if (errors.current_password) {
-                            currentPasswordInput.current?.focus();
-                        }
-                    }}
-                    className="space-y-6"
-                >
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    Huidig wachtwoord
-                                </Label>
+						if (errors.current_password) {
+							currentPasswordInput.current?.focus();
+						}
+					}}
+					className="space-y-6"
+				>
+					{({ errors, processing }) => (
+						<>
+							<div className="grid gap-2">
+								<Label htmlFor="current_password">
+									Huidig wachtwoord
+								</Label>
 
-                                <PasswordInput
-                                    id="current_password"
-                                    ref={currentPasswordInput}
-                                    name="current_password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="current-password"
-                                    placeholder="Huidig wachtwoord"
-                                />
+								<PasswordInput
+									id="current_password"
+									ref={currentPasswordInput}
+									name="current_password"
+									className="mt-1 block w-full"
+									autoComplete="current-password"
+									placeholder="Huidig wachtwoord"
+								/>
 
-                                <InputError message={errors.current_password} />
-                            </div>
+								<InputError message={errors.current_password} />
+							</div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Nieuw wachtwoord</Label>
+							<div className="grid gap-2">
+								<Label htmlFor="password">
+									Nieuw wachtwoord
+								</Label>
 
-                                <PasswordInput
-                                    id="password"
-                                    ref={passwordInput}
-                                    name="password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder="Nieuw wachtwoord"
-                                    passwordrules={props.passwordRules}
-                                />
+								<PasswordInput
+									id="password"
+									ref={passwordInput}
+									name="password"
+									className="mt-1 block w-full"
+									autoComplete="new-password"
+									placeholder="Nieuw wachtwoord"
+									passwordrules={props.passwordRules}
+								/>
 
-                                <InputError message={errors.password} />
-                            </div>
+								<InputError message={errors.password} />
+							</div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Wachtwoord herhalen
-                                </Label>
+							<div className="grid gap-2">
+								<Label htmlFor="password_confirmation">
+									Wachtwoord herhalen
+								</Label>
 
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder="Wachtwoord herhalen"
-                                    passwordrules={props.passwordRules}
-                                />
+								<PasswordInput
+									id="password_confirmation"
+									name="password_confirmation"
+									className="mt-1 block w-full"
+									autoComplete="new-password"
+									placeholder="Wachtwoord herhalen"
+									passwordrules={props.passwordRules}
+								/>
 
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
+								<InputError
+									message={errors.password_confirmation}
+								/>
+							</div>
 
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-password-button"
-                                >
-                                    Opslaan
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
+							<div className="flex items-center gap-4">
+								<Button
+									disabled={processing}
+									data-test="update-password-button"
+								>
+									Opslaan
+								</Button>
+							</div>
+						</>
+					)}
+				</Form>
+			</div>
 
-            <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
-            />
+			<ManageTwoFactor
+				canManageTwoFactor={props.canManageTwoFactor}
+				requiresConfirmation={props.requiresConfirmation}
+				twoFactorEnabled={props.twoFactorEnabled}
+			/>
 
-            <ManagePasskeys
-                canManagePasskeys={props.canManagePasskeys}
-                passkeys={props.passkeys}
-            />
-        </>
-    );
+			<ManagePasskeys
+				canManagePasskeys={props.canManagePasskeys}
+				passkeys={props.passkeys}
+			/>
+		</>
+	);
 }
 
 Security.layout = {
-    breadcrumbs: [
-        {
-            title: 'Beveiliging',
-            href: edit(),
-        },
-    ],
+	breadcrumbs: [
+		{
+			title: 'Beveiliging',
+			href: edit(),
+		},
+	],
 };
