@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -35,6 +36,14 @@ class DatabaseSeeder extends Seeder
 
             if ($role) {
                 $user->roles()->firstOrCreate(['name' => $role]);
+            } elseif (DB::table('wallet')->where('user_id', $user->id)->doesntExist()) {
+                // De klant krijgt 100 Recy's om mee te testen.
+                DB::table('wallet')->insert([
+                    'user_id' => $user->id,
+                    'amount' => 100,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
             }
         }
     }

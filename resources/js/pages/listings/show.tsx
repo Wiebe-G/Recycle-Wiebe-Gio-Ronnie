@@ -1,0 +1,151 @@
+import { Form, Head, usePage } from '@inertiajs/react';
+import BidController from '@/actions/App/Http/Controllers/BidController';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { formatDate } from '@/lib/utils';
+import { index } from '@/routes/listings';
+
+type Listing = {
+	id: number;
+	name: string;
+	description: string;
+	price: number;
+	owner: string;
+	photo: string | null;
+	isOwn: boolean;
+	isSold: boolean;
+};
+
+type Bid = {
+	id: number;
+	bidder: string;
+	price: number;
+	date: string | null;
+};
+
+export default function ShowListing({
+	listing,
+	bids,
+}: {
+	listing: Listing;
+	bids: Bid[];
+}) {
+	const { auth } = usePage().props;
+
+	return (
+		<>
+			<Head title={listing.name} />
+
+			<div className="space-y-8 p-4">
+				<div className="grid gap-6 md:grid-cols-2">
+					{listing.photo && (
+						<img
+							src={listing.photo}
+							alt={listing.name}
+							className="aspect-square w-full max-w-md rounded-xl border object-cover"
+						/>
+					)}
+
+					<div className="space-y-4">
+						<div>
+							<h1 className="text-2xl font-semibold">
+								{listing.name}
+							</h1>
+							<p className="text-sm text-muted-foreground">
+								Aangeboden door {listing.owner}
+							</p>
+						</div>
+						<p className="font-medium text-[#2E7D32]">
+							Vraagprijs: {Number(listing.price).toFixed(2)}{' '}
+							Recy's
+						</p>
+						<p className="whitespace-pre-line">
+							{listing.description}
+						</p>
+
+						{listing.isSold && (
+							<p className="font-medium">
+								Dit artikel is al verkocht.
+							</p>
+						)}
+
+						{listing.isOwn && !listing.isSold && (
+							<p className="text-muted-foreground">
+								Dit is je eigen artikel.
+							</p>
+						)}
+
+						{!listing.isOwn && !listing.isSold && (
+							<Form
+								{...BidController.store.form(listing.id)}
+								options={{ preserveScroll: true }}
+								resetOnSuccess
+								className="space-y-3 rounded-xl border p-4"
+							>
+								{({ processing, errors }) => (
+									<>
+										<Label htmlFor="price">
+											Jouw bod (hele Recy's)
+										</Label>
+										<Input
+											id="price"
+											name="price"
+											type="number"
+											min="1"
+											step="1"
+											required
+										/>
+										<InputError message={errors.price} />
+										{auth.balance !== null && (
+											<p className="text-sm text-muted-foreground">
+												Je saldo is {auth.balance}{' '}
+												Recy's.
+											</p>
+										)}
+										<Button disabled={processing}>
+											Bod plaatsen
+										</Button>
+									</>
+								)}
+							</Form>
+						)}
+					</div>
+				</div>
+
+				<section className="space-y-3">
+					<h2 className="text-xl font-semibold">Biedingen</h2>
+					{bids.length === 0 ? (
+						<p className="text-muted-foreground">
+							Er zijn nog geen biedingen.
+						</p>
+					) : (
+						<ul className="divide-y rounded-xl border">
+							{bids.map((bid) => (
+								<li
+									key={bid.id}
+									className="grid grid-cols-3 gap-4 p-4"
+								>
+									<span className="font-medium">
+										{bid.bidder}
+									</span>
+									<span>
+										{Number(bid.price).toFixed(2)} Recy's
+									</span>
+									<span className="text-right text-sm text-muted-foreground">
+										{bid.date && formatDate(bid.date)}
+									</span>
+								</li>
+							))}
+						</ul>
+					)}
+				</section>
+			</div>
+		</>
+	);
+}
+
+ShowListing.layout = {
+	breadcrumbs: [{ title: 'Ruilplaats', href: index() }],
+};

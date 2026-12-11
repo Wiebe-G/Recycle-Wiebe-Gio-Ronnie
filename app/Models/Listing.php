@@ -23,4 +23,18 @@ class Listing extends Model
     {
         return $this->hasMany(Image::class);
     }
+
+    /** @return HasMany<Bid, $this> */
+    public function bids(): HasMany
+    {
+        return $this->hasMany(Bid::class);
+    }
+
+    /**
+     * Een artikel is verkocht als er een transactie van is.
+     */
+    public function isSold(): bool
+    {
+        return Transaction::where('listing_id', $this->id)->exists();
+    }
 }

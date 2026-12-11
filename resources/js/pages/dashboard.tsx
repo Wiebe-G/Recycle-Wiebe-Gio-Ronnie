@@ -9,7 +9,7 @@ import {
 	Store,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
-import { create, index } from '@/routes/listings';
+import { create, index, show } from '@/routes/listings';
 import type { Auth } from '@/types';
 
 type Stats = {
@@ -132,7 +132,8 @@ export default function Dashboard({
 					) : (
 						<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 							{latestListings.map((listing) => (
-								<div
+								<Link
+									href={show(listing.id)}
 									key={listing.id}
 									className="overflow-hidden rounded-xl border bg-card"
 								>
@@ -155,7 +156,7 @@ export default function Dashboard({
 											Recy's
 										</p>
 									</div>
-								</div>
+								</Link>
 							))}
 						</div>
 					)}

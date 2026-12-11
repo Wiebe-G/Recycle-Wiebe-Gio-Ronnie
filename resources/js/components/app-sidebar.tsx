@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Store } from 'lucide-react';
+import { ArrowLeftRight, LayoutGrid, Store } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -16,6 +16,7 @@ import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as listingsIndex } from '@/routes/listings';
 import { dashboard as medewerkerDashboard } from '@/routes/medewerker';
+import { index as transactionsIndex } from '@/routes/transactions';
 import type { Auth, NavItem, Role } from '@/types';
 
 // Per rol: het label boven de links en welke links je ziet.
@@ -25,6 +26,11 @@ const menus: Record<Role, { label: string; items: NavItem[] }> = {
 		items: [
 			{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
 			{ title: 'Ruilplaats', href: listingsIndex(), icon: Store },
+			{
+				title: 'Transacties',
+				href: transactionsIndex(),
+				icon: ArrowLeftRight,
+			},
 		],
 	},
 	medewerker: {

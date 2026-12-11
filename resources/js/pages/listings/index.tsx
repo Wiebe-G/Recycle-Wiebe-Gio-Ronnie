@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { create, index } from '@/routes/listings';
+import { create, index, show } from '@/routes/listings';
 
 type Listing = {
 	id: number;
@@ -32,7 +32,8 @@ export default function Listings({ listings }: { listings: Listing[] }) {
 
 				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{listings.map((listing) => (
-						<div
+						<Link
+							href={show(listing.id)}
 							key={listing.id}
 							className="overflow-hidden rounded-xl border"
 						>
@@ -54,7 +55,7 @@ export default function Listings({ listings }: { listings: Listing[] }) {
 									{Number(listing.price).toFixed(2)} Recy's
 								</p>
 							</div>
-						</div>
+						</Link>
 					))}
 				</div>
 			</div>

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreListingRequest;
+use App\Models\Bid;
 use App\Models\Listing;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +30,35 @@ class ListingController extends Controller
     public function create(): Response
     {
         return Inertia::render('listings/create');
+    }
+
+    public function show(Request $request, Listing $listing): Response
+    {
+        $userId = $request->user()->id;
+        $photo = $listing->images->first();
+
+        return Inertia::render('listings/show', [
+            'listing' => [
+                'id' => $listing->id,
+                'name' => $listing->name,
+                'description' => $listing->description,
+                'price' => $listing->price,
+                'owner' => $listing->owner->name,
+                'photo' => $photo ? Storage::url($photo->url) : null,
+                'isOwn' => $listing->owner_id === $userId,
+                'isSold' => $listing->isSold(),
+            ],
+            'bids' => $listing->bids()
+                ->with('bidder:id,name')
+                ->orderByDesc('price')
+                ->get()
+                ->map(fn (Bid $bid) => [
+                    'id' => $bid->id,
+                    'bidder' => $bid->bidder_id === $userId ? 'Jij' : $bid->bidder->name,
+                    'price' => $bid->price,
+                    'date' => $bid->created_at?->toISOString(),
+                ]),
+        ]);
     }
 
     public function store(StoreListingRequest $request): RedirectResponse

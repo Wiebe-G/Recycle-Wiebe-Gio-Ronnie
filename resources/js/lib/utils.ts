@@ -10,3 +10,11 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
 	return typeof url === 'string' ? url : url.url;
 }
+
+export function formatDate(date: string) {
+	return new Date(date).toLocaleString('nl-NL', {
+		dateStyle: 'short',
+		timeStyle: 'short',
+		timeZone: 'Europe/Amsterdam',
+	});
+}
