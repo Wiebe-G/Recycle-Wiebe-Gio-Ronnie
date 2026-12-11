@@ -4,13 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Testaccounts voor elke rol. Wachtwoord: password (alleen om te testen).
      */
@@ -37,5 +34,7 @@ class DatabaseSeeder extends Seeder
                 $user->roles()->firstOrCreate(['name' => $role]);
             }
         }
+
+        $this->call(TransactionSeeder::class);
     }
 }

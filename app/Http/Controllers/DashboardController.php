@@ -19,7 +19,7 @@ class DashboardController extends Controller
 
         return Inertia::render('dashboard', [
             'stats' => [
-                'balance' => (int) DB::table('wallet')->where('user_id', $userId)->sum('amount'),
+                'balance' => $request->user()->balance(),
                 'listings' => $myListingIds->count(),
                 'bidsOnMyListings' => DB::table('bid')->whereIn('listing_id', $myListingIds)->count(),
                 'transactions' => DB::table('transaction')

@@ -82,6 +82,19 @@ class User extends Authenticatable implements PasskeyUser
         };
     }
 
+    public function wallets(): HasMany
+    {
+        return $this->hasMany(Wallet::class);
+    }
+
+    /**
+     * Het actuele saldo: de som van alle boekingen in de wallet.
+     */
+    public function balance(): int
+    {
+        return (int) $this->wallets()->sum('amount');
+    }
+
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class, 'owner_id');
