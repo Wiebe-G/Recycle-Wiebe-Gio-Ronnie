@@ -7,65 +7,65 @@ import PasskeyRegistration from '@/components/passkey-register';
 import type { Passkey } from '@/types/auth';
 
 export type Props = {
-    canManagePasskeys?: boolean;
-    passkeys?: Passkey[];
+	canManagePasskeys?: boolean;
+	passkeys?: Passkey[];
 };
 
 const EmptyState = () => {
-    return (
-        <div className="p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
-                <KeyRound className="h-7 w-7 text-muted-foreground" />
-            </div>
-            <p className="font-medium">Nog geen passkeys</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-                Voeg een passkey toe om in te loggen zonder wachtwoord
-            </p>
-        </div>
-    );
+	return (
+		<div className="p-8 text-center">
+			<div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
+				<KeyRound className="h-7 w-7 text-muted-foreground" />
+			</div>
+			<p className="font-medium">Nog geen passkeys</p>
+			<p className="mt-1 text-sm text-muted-foreground">
+				Voeg een passkey toe om in te loggen zonder wachtwoord
+			</p>
+		</div>
+	);
 };
 
 export default function ManagePasskeys(props: Props) {
-    const passkeys = props.passkeys ?? [];
+	const passkeys = props.passkeys ?? [];
 
-    const handleDelete = (id: number, onError: () => void) => {
-        router.delete(destroy.url(id), {
-            preserveScroll: true,
-            onError,
-        });
-    };
+	const handleDelete = (id: number, onError: () => void) => {
+		router.delete(destroy.url(id), {
+			preserveScroll: true,
+			onError,
+		});
+	};
 
-    const handleRegisterSuccess = () => {
-        router.reload();
-    };
+	const handleRegisterSuccess = () => {
+		router.reload();
+	};
 
-    if (!(props.canManagePasskeys ?? false)) {
-        return null;
-    }
+	if (!(props.canManagePasskeys ?? false)) {
+		return null;
+	}
 
-    return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Passkeys"
-                description="Beheer je passkeys om zonder wachtwoord in te loggen"
-            />
+	return (
+		<div className="space-y-6">
+			<Heading
+				variant="small"
+				title="Passkeys"
+				description="Beheer je passkeys om zonder wachtwoord in te loggen"
+			/>
 
-            <div className="overflow-hidden rounded-lg border border-border">
-                {passkeys.length > 0 ? (
-                    passkeys.map((passkey) => (
-                        <PasskeyItem
-                            key={passkey.id}
-                            passkey={passkey}
-                            onDelete={handleDelete}
-                        />
-                    ))
-                ) : (
-                    <EmptyState />
-                )}
-            </div>
+			<div className="overflow-hidden rounded-lg border border-border">
+				{passkeys.length > 0 ? (
+					passkeys.map((passkey) => (
+						<PasskeyItem
+							key={passkey.id}
+							passkey={passkey}
+							onDelete={handleDelete}
+						/>
+					))
+				) : (
+					<EmptyState />
+				)}
+			</div>
 
-            <PasskeyRegistration onSuccess={handleRegisterSuccess} />
-        </div>
-    );
+			<PasskeyRegistration onSuccess={handleRegisterSuccess} />
+		</div>
+	);
 }

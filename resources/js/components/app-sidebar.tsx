@@ -1,8 +1,8 @@
-import { Link, usePage } from "@inertiajs/react";
-import { LayoutGrid, Store } from "lucide-react";
-import AppLogo from "@/components/app-logo";
-import { NavMain } from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
+import { Link, usePage } from '@inertiajs/react';
+import { LayoutGrid, Store } from 'lucide-react';
+import AppLogo from '@/components/app-logo';
+import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
 import {
 	Sidebar,
 	SidebarContent,
@@ -11,43 +11,43 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { dashboard } from "@/routes";
-import { dashboard as adminDashboard } from "@/routes/admin";
-import { index as listingsIndex } from "@/routes/listings";
-import { dashboard as medewerkerDashboard } from "@/routes/medewerker";
-import type { Auth, NavItem, Role } from "@/types";
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as listingsIndex } from '@/routes/listings';
+import { dashboard as medewerkerDashboard } from '@/routes/medewerker';
+import type { Auth, NavItem, Role } from '@/types';
 
 // Per rol: het label boven de links en welke links je ziet.
 const menus: Record<Role, { label: string; items: NavItem[] }> = {
 	klant: {
-		label: "Klant",
+		label: 'Klant',
 		items: [
-			{ title: "Dashboard", href: dashboard(), icon: LayoutGrid },
-			{ title: "Ruilplaats", href: listingsIndex(), icon: Store },
+			{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+			{ title: 'Ruilplaats', href: listingsIndex(), icon: Store },
 		],
 	},
 	medewerker: {
-		label: "Medewerker",
+		label: 'Medewerker',
 		items: [
 			{
-				title: "Dashboard",
+				title: 'Dashboard',
 				href: medewerkerDashboard(),
 				icon: LayoutGrid,
 			},
 		],
 	},
 	admin: {
-		label: "Beheerder",
+		label: 'Beheerder',
 		items: [
-			{ title: "Dashboard", href: adminDashboard(), icon: LayoutGrid },
+			{ title: 'Dashboard', href: adminDashboard(), icon: LayoutGrid },
 		],
 	},
 };
 
 export function AppSidebar() {
 	const { auth } = usePage<{ auth: Auth }>().props;
-	const menu = menus[auth.role ?? "klant"];
+	const menu = menus[auth.role ?? 'klant'];
 
 	return (
 		<Sidebar collapsible="icon" variant="inset">
