@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\Medewerker\KlantBalansController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ListingController::class, 'home'])->name('home');
@@ -17,6 +18,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Medewerker (Giovanni)
 Route::middleware(['auth', 'role:medewerker'])->prefix('medewerker')->name('medewerker.')->group(function () {
     Route::inertia('/', 'medewerker/dashboard')->name('dashboard');
+    Route::get('klantbalans', [KlantBalansController::class, 'index'])->name('balances');
+    Route::get('klantbalans/{klant}/transacties', [KlantBalansController::class, 'transactions'])->name('balances.transactions');
 });
 
 // Beheerder (Wiebe)
