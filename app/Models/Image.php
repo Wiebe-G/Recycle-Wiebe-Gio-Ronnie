@@ -11,6 +11,7 @@ class Image extends Model
 {
     protected $table = 'image';
 
+    /** @return BelongsTo<Listing, $this> */
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class);

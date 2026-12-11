@@ -57,6 +57,7 @@ class User extends Authenticatable implements PasskeyUser
         ];
     }
 
+    /** @return HasMany<Role, $this> */
     public function roles(): HasMany
     {
         return $this->hasMany(Role::class);
@@ -82,6 +83,7 @@ class User extends Authenticatable implements PasskeyUser
         };
     }
 
+    /** @return HasMany<Listing, $this> */
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class, 'owner_id');

@@ -12,11 +12,13 @@ class Listing extends Model
 {
     protected $table = 'listing';
 
+    /** @return BelongsTo<User, $this> */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
     }
 
+    /** @return HasMany<Image, $this> */
     public function images(): HasMany
     {
         return $this->hasMany(Image::class);

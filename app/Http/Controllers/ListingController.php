@@ -53,7 +53,7 @@ class ListingController extends Controller
     /**
      * Artikelen in het formaat dat de pagina's nodig hebben.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, array{id: int, name: string, description: string, price: float, owner: string, photo: string|null}>
      */
     private function listingsForPage(?int $limit = null): Collection
     {

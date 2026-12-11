@@ -17,6 +17,7 @@ class Role extends Model
 
     protected $table = 'role';
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
