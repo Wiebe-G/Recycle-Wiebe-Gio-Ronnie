@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Testaccounts voor elke rol. Wachtwoord: 123456789 (alleen om te testen).
+     * Testaccounts voor elke rol. Wachtwoord: password (alleen om te testen).
      */
     public function run(): void
     {
@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
         foreach ($accounts as [$name, $email, $role]) {
             $user = User::updateOrCreate(
                 ['email' => $email],
-                ['name' => $name, 'password' => '123456789'],
+                ['name' => $name, 'password' => 'password'],
             );
 
             if ($role) {
