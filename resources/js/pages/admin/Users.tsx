@@ -4,7 +4,7 @@ import { Head } from '@inertiajs/react'
 export default function Users({}) {
     return (
         <Layout>
-            <Head title="Gebruikers"/>
+            <Head title="Users"/>
 
         </Layout>
     )

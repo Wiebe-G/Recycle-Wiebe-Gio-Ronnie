@@ -24,10 +24,10 @@ Route::middleware(['auth', 'role:medewerker'])->prefix('medewerker')->name('mede
 });
 
 // Beheerder (Wiebe)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('/admin')->name('admin.')->group(function () {
     Route::inertia('/', 'admin/dashboard')->name('dashboard');
-	Route::get('/users', [AdminRouteController::class, 'users'])
-		->name('users');
+    Route::get('/users', [AdminRouteController::class, 'users'])
+        ->name('users');
 });
 
 require __DIR__.'/settings.php';
