@@ -15,6 +15,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('listings/create', [ListingController::class, 'create'])->name('listings.create');
     Route::post('listings', [ListingController::class, 'store'])->name('listings.store');
     Route::get('listings/{listing}', [ListingController::class, 'show'])->whereNumber('listing')->name('listings.show');
+    Route::get('listings/{listing}/edit', [ListingController::class, 'edit'])->whereNumber('listing')->name('listings.edit');
+    Route::put('listings/{listing}', [ListingController::class, 'update'])->whereNumber('listing')->name('listings.update');
+    Route::delete('listings/{listing}', [ListingController::class, 'destroy'])->whereNumber('listing')->name('listings.destroy');
     Route::post('listings/{listing}/bids', [BidController::class, 'store'])->whereNumber('listing')->name('bids.store');
 
     Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');

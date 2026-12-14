@@ -1,11 +1,12 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import BidController from '@/actions/App/Http/Controllers/BidController';
+import ListingController from '@/actions/App/Http/Controllers/ListingController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/utils';
-import { index } from '@/routes/listings';
+import { edit, index } from '@/routes/listings';
 
 type Listing = {
 	id: number;
@@ -72,9 +73,35 @@ export default function ShowListing({
 						)}
 
 						{listing.isOwn && !listing.isSold && (
-							<p className="text-muted-foreground">
-								Dit is je eigen artikel.
-							</p>
+							<div className="flex flex-wrap items-center gap-3">
+								<p className="w-full text-muted-foreground">
+									Dit is je eigen artikel.
+								</p>
+								<Button asChild variant="outline">
+									<Link href={edit(listing.id)}>
+										Aanpassen
+									</Link>
+								</Button>
+								<Form
+									{...ListingController.destroy.form(
+										listing.id,
+									)}
+									onBefore={() =>
+										confirm(
+											'Weet je zeker dat je dit artikel wilt verwijderen?',
+										)
+									}
+								>
+									{({ processing }) => (
+										<Button
+											variant="destructive"
+											disabled={processing}
+										>
+											Verwijderen
+										</Button>
+									)}
+								</Form>
+							</div>
 						)}
 
 						{!listing.isOwn && !listing.isSold && (

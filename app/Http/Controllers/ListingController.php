@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreListingRequest;
+use App\Http\Requests\UpdateListingRequest;
 use App\Models\Bid;
 use App\Models\Listing;
 use Illuminate\Http\RedirectResponse;
@@ -79,6 +80,69 @@ class ListingController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Je artikel is geplaatst.']);
 
         return to_route('listings.index');
+    }
+
+    public function edit(Request $request, Listing $listing): Response
+    {
+        $this->ensureCanManage($request, $listing);
+        $photo = $listing->images->first();
+
+        return Inertia::render('listings/edit', [
+            'listing' => [
+                'id' => $listing->id,
+                'name' => $listing->name,
+                'description' => $listing->description,
+                'price' => $listing->price,
+                'photo' => $photo ? Storage::url($photo->url) : null,
+            ],
+        ]);
+    }
+
+    public function update(UpdateListingRequest $request, Listing $listing): RedirectResponse
+    {
+        $this->ensureCanManage($request, $listing);
+
+        $listing->update($request->safe()->only(['name', 'description', 'price']));
+
+        if ($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('listings', 'public');
+            Storage::disk('public')->delete($listing->images->pluck('url')->all());
+            $listing->images()->delete();
+            $listing->images()->create(['url' => $path]);
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Je artikel is aangepast.']);
+
+        return to_route('listings.show', $listing);
+    }
+
+    public function destroy(Request $request, Listing $listing): RedirectResponse
+    {
+        $this->ensureCanManage($request, $listing);
+        $photos = $listing->images->pluck('url')->all();
+
+        // Eerst alles wat naar het artikel verwijst, anders klaagt de database.
+        DB::transaction(function () use ($listing) {
+            $listing->bids()->delete();
+            $listing->images()->delete();
+            DB::table('report')->where('listing_id', $listing->id)->delete();
+            $listing->delete();
+        });
+
+        Storage::disk('public')->delete($photos);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Je artikel is verwijderd.']);
+
+        return to_route('listings.index');
+    }
+
+    /**
+     * Alleen de eigenaar mag aanpassen of verwijderen, en alleen als het niet verkocht is.
+     */
+    private function ensureCanManage(Request $request, Listing $listing): void
+    {
+        abort_unless($listing->owner_id === $request->user()->id, 403, 'Dit is niet jouw artikel.');
+        abort_if($listing->isSold(), 403, 'Een verkocht artikel kun je niet meer aanpassen.');
     }
 
     /**
