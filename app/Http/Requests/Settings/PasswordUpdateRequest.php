@@ -22,4 +22,17 @@ class PasswordUpdateRequest extends FormRequest
             'password' => $this->passwordRules(),
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => 'Vul je huidige wachtwoord in.',
+            'current_password.current_password' => 'Je huidige wachtwoord klopt niet.',
+            'password.required' => 'Vul een nieuw wachtwoord in.',
+            'password.confirmed' => 'De wachtwoorden zijn niet hetzelfde.',
+        ];
+    }
 }
