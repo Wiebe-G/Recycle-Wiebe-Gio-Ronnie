@@ -6,6 +6,7 @@ use App\Http\Requests\StoreListingRequest;
 use App\Http\Requests\UpdateListingRequest;
 use App\Models\Bid;
 use App\Models\Listing;
+use App\Models\Report;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -48,6 +49,7 @@ class ListingController extends Controller
                 'photo' => $photo ? Storage::url($photo->url) : null,
                 'isOwn' => $listing->owner_id === $userId,
                 'isSold' => $listing->isSold(),
+                'isReported' => Report::where('listing_id', $listing->id)->where('user_id', $userId)->exists(),
             ],
             'bids' => $listing->bids()
                 ->with('bidder:id,name')

@@ -1,6 +1,7 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import BidController from '@/actions/App/Http/Controllers/BidController';
 import ListingController from '@/actions/App/Http/Controllers/ListingController';
+import ReportController from '@/actions/App/Http/Controllers/ReportController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +18,7 @@ type Listing = {
 	photo: string | null;
 	isOwn: boolean;
 	isSold: boolean;
+	isReported: boolean;
 };
 
 type Bid = {
@@ -196,6 +198,33 @@ export default function ShowListing({
 						</ul>
 					)}
 				</section>
+
+				{!listing.isOwn &&
+					(listing.isReported ? (
+						<p className="text-sm text-muted-foreground">
+							Je hebt dit artikel gemeld.
+						</p>
+					) : (
+						<Form
+							{...ReportController.store.form(listing.id)}
+							options={{ preserveScroll: true }}
+							onBefore={() =>
+								confirm(
+									'Wil je dit artikel melden als ongepast?',
+								)
+							}
+						>
+							{({ processing }) => (
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={processing}
+								>
+									Artikel melden
+								</Button>
+							)}
+						</Form>
+					))}
 			</div>
 		</>
 	);

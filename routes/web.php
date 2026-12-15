@@ -3,6 +3,7 @@
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('listings/{listing}', [ListingController::class, 'destroy'])->whereNumber('listing')->name('listings.destroy');
     Route::post('listings/{listing}/bids', [BidController::class, 'store'])->whereNumber('listing')->name('bids.store');
     Route::post('listings/{listing}/bids/{bid}/accept', [BidController::class, 'accept'])->whereNumber(['listing', 'bid'])->scopeBindings()->name('bids.accept');
+    Route::post('listings/{listing}/report', [ReportController::class, 'store'])->whereNumber('listing')->name('reports.store');
 
     Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
 });
