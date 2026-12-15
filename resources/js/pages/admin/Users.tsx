@@ -1,11 +1,15 @@
 import Layout from '@/layouts/app-layout'
 import { Head } from '@inertiajs/react'
+import User from "@/types/Interfaces";
 
-export default function Users({}) {
+export default function Users(Users: User[]) {
+
+	console.log(Users.users);
+
     return (
-        <Layout>
-            <Head title="Users"/>
+        <>
+            <Head title="Gebruikers"/>
 
-        </Layout>
+        </>
     )
 }
