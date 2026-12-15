@@ -18,7 +18,7 @@ export function AppSidebarHeader({
 				<Breadcrumbs breadcrumbs={breadcrumbs} />
 			</div>
 			{auth.balance !== null && (
-				<p className="ml-auto flex items-center gap-2 text-sm font-medium whitespace-nowrap text-[#2E7D32]">
+				<p className="ml-auto flex items-center gap-2 text-sm font-medium whitespace-nowrap text-[#2E7D32] dark:text-[#66BB6A]">
 					<Coins className="size-4" />
 					Saldo: {auth.balance} Recy's
 				</p>

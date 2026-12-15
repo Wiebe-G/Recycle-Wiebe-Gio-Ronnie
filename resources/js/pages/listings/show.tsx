@@ -6,7 +6,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatPrice, greenButton } from '@/lib/utils';
 import { edit, index } from '@/routes/listings';
 
 type Listing = {
@@ -60,9 +60,8 @@ export default function ShowListing({
 								Aangeboden door {listing.owner}
 							</p>
 						</div>
-						<p className="font-medium text-[#2E7D32]">
-							Vraagprijs: {Number(listing.price).toFixed(2)}{' '}
-							Recy's
+						<p className="font-medium text-[#2E7D32] dark:text-[#66BB6A]">
+							Vraagprijs: {formatPrice(listing.price)} Recy's
 						</p>
 						<p className="whitespace-pre-line">
 							{listing.description}
@@ -133,7 +132,10 @@ export default function ShowListing({
 												Recy's.
 											</p>
 										)}
-										<Button disabled={processing}>
+										<Button
+											className={greenButton}
+											disabled={processing}
+										>
 											Bod plaatsen
 										</Button>
 									</>
@@ -159,9 +161,7 @@ export default function ShowListing({
 									<span className="min-w-32 flex-1 font-medium">
 										{bid.bidder}
 									</span>
-									<span>
-										{Number(bid.price).toFixed(2)} Recy's
-									</span>
+									<span>{formatPrice(bid.price)} Recy's</span>
 									<span className="text-sm text-muted-foreground">
 										{bid.date && formatDate(bid.date)}
 									</span>
@@ -182,6 +182,7 @@ export default function ShowListing({
 												<>
 													<Button
 														size="sm"
+														className={greenButton}
 														disabled={processing}
 													>
 														Bod accepteren

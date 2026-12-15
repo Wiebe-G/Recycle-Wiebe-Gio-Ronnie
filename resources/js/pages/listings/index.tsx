@@ -13,6 +13,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select';
+import { formatPrice, greenButton } from '@/lib/utils';
 import { create, index, show } from '@/routes/listings';
 
 type Listing = {
@@ -113,7 +114,7 @@ export default function Listings({
 			<div className="space-y-4 p-4">
 				<div className="flex items-center justify-between">
 					<h1 className="text-2xl font-semibold">Ruilplaats</h1>
-					<Button asChild>
+					<Button asChild className={greenButton}>
 						<Link href={create()}>Artikel aanbieden</Link>
 					</Button>
 				</div>
@@ -268,7 +269,7 @@ export default function Listings({
 									Door {listing.owner}
 								</p>
 								<p className="font-medium">
-									{Number(listing.price).toFixed(2)} Recy's
+									{formatPrice(listing.price)} Recy's
 								</p>
 							</div>
 						</Link>

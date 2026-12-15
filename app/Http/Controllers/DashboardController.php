@@ -27,6 +27,7 @@ class DashboardController extends Controller
                     ->count(),
             ],
             'latestListings' => Listing::with(['owner:id,name', 'images'])
+                ->withExists('transactions')
                 ->where('owner_id', '!=', $userId)
                 ->latest()
                 ->limit(4)
@@ -39,6 +40,7 @@ class DashboardController extends Controller
                     'photo' => $listing->images->first()
                         ? Storage::url($listing->images->first()->url)
                         : null,
+                    'isSold' => (bool) $listing->getAttribute('transactions_exists'),
                 ]),
         ]);
     }

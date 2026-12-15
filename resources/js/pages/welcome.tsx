@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Recycle } from 'lucide-react';
+import { formatPrice } from '@/lib/utils';
 import { dashboard, login, register } from '@/routes';
 
 type Listing = {
@@ -8,6 +9,7 @@ type Listing = {
 	price: number;
 	owner: string;
 	photo: string | null;
+	isSold: boolean;
 };
 
 const steps = [
@@ -129,16 +131,21 @@ export default function Welcome({ listings }: { listings: Listing[] }) {
 											/>
 										)}
 										<div className="space-y-1 p-4">
-											<h3 className="font-semibold">
-												{listing.name}
-											</h3>
+											<div className="flex items-center justify-between gap-2">
+												<h3 className="font-semibold">
+													{listing.name}
+												</h3>
+												{listing.isSold && (
+													<span className="rounded-md bg-neutral-200 px-2 py-0.5 text-xs font-medium text-neutral-700">
+														Verkocht
+													</span>
+												)}
+											</div>
 											<p className="text-sm text-neutral-600">
 												Door {listing.owner}
 											</p>
 											<p className="font-medium text-[#2E7D32]">
-												{Number(listing.price).toFixed(
-													2,
-												)}{' '}
+												{formatPrice(listing.price)}{' '}
 												Recy's
 											</p>
 										</div>

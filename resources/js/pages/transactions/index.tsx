@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatPrice } from '@/lib/utils';
 import { index } from '@/routes/transactions';
 
 type Transaction = {
@@ -62,9 +62,7 @@ export default function Transactions({
 											{transaction.type === 'verkoop'
 												? '+'
 												: '-'}
-											{Number(transaction.price).toFixed(
-												2,
-											)}{' '}
+											{formatPrice(transaction.price)}{' '}
 											Recy's
 										</td>
 										<td className="p-4">

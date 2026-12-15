@@ -5,6 +5,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { greenButton } from '@/lib/utils';
 import { index } from '@/routes/listings';
 
 type Listing = {
@@ -94,7 +95,12 @@ export default function EditListing({ listing }: { listing: Listing }) {
 								<InputError message={errors.photo} />
 							</div>
 
-							<Button disabled={processing}>Opslaan</Button>
+							<Button
+								className={greenButton}
+								disabled={processing}
+							>
+								Opslaan
+							</Button>
 						</>
 					)}
 				</Form>

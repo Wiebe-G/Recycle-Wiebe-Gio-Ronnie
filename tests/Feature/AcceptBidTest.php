@@ -29,6 +29,13 @@ test('accepting a bid moves the balance and sells the article', function () {
 
     $this->get(route('listings.index'))
         ->assertInertia(fn ($page) => $page->where('listings.0.isSold', true)->where('auth.balance', 80));
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page->where('listings.0.isSold', true));
+
+    $this->actingAs($this->buyer)
+        ->get(route('dashboard'))
+        ->assertInertia(fn ($page) => $page->where('latestListings.0.isSold', true));
 });
 
 test('only the owner can accept a bid', function () {

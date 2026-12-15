@@ -8,6 +8,8 @@ import {
 	Plus,
 	Store,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { formatPrice } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { create, index, show } from '@/routes/listings';
 import type { Auth } from '@/types';
@@ -25,6 +27,7 @@ type Listing = {
 	price: number;
 	owner: string;
 	photo: string | null;
+	isSold: boolean;
 };
 
 function StatCard({
@@ -38,7 +41,7 @@ function StatCard({
 }) {
 	return (
 		<div className="flex items-center gap-4 rounded-xl border bg-card p-5">
-			<div className="flex size-12 items-center justify-center rounded-lg bg-[#2E7D32]/10 text-[#2E7D32]">
+			<div className="flex size-12 items-center justify-center rounded-lg bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-[#66BB6A]/15 dark:text-[#66BB6A]">
 				<Icon className="size-6" />
 			</div>
 			<div>
@@ -119,7 +122,7 @@ export default function Dashboard({
 						</h2>
 						<Link
 							href={index()}
-							className="text-sm font-medium text-[#2E7D32] hover:underline"
+							className="text-sm font-medium text-[#2E7D32] hover:underline dark:text-[#66BB6A]"
 						>
 							Alles bekijken
 						</Link>
@@ -145,15 +148,21 @@ export default function Dashboard({
 										/>
 									)}
 									<div className="space-y-1 p-4">
-										<h3 className="font-semibold">
-											{listing.name}
-										</h3>
+										<div className="flex items-center justify-between gap-2">
+											<h3 className="font-semibold">
+												{listing.name}
+											</h3>
+											{listing.isSold && (
+												<Badge variant="secondary">
+													Verkocht
+												</Badge>
+											)}
+										</div>
 										<p className="text-sm text-muted-foreground">
 											Door {listing.owner}
 										</p>
-										<p className="font-medium text-[#2E7D32]">
-											{Number(listing.price).toFixed(2)}{' '}
-											Recy's
+										<p className="font-medium text-[#2E7D32] dark:text-[#66BB6A]">
+											{formatPrice(listing.price)} Recy's
 										</p>
 									</div>
 								</Link>

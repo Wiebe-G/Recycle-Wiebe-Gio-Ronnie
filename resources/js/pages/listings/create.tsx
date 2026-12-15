@@ -5,6 +5,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { greenButton } from '@/lib/utils';
 import { create } from '@/routes/listings';
 
 export default function CreateListing() {
@@ -72,7 +73,10 @@ export default function CreateListing() {
 								<InputError message={errors.photo} />
 							</div>
 
-							<Button disabled={processing}>
+							<Button
+								className={greenButton}
+								disabled={processing}
+							>
 								Artikel plaatsen
 							</Button>
 						</>
