@@ -15,14 +15,22 @@ beforeEach(function () {
 
 test('report is saved once per user', function () {
     $this->actingAs($this->user);
-    $this->post(route('reports.store', $this->listing))->assertRedirect(route('listings.show', $this->listing));
-    $this->post(route('reports.store', $this->listing));
+    $this->post(route('reports.store', $this->listing), ['reason' => 'Nepproduct'])->assertRedirect(route('listings.show', $this->listing));
+    $this->post(route('reports.store', $this->listing), ['reason' => 'Nog een keer']);
 
-    expect(Report::where('listing_id', $this->listing->id)->where('user_id', $this->user->id)->count())->toBe(1);
+    expect(Report::where('listing_id', $this->listing->id)->where('user_id', $this->user->id)->pluck('reason')->all())->toBe(['Nepproduct']);
 
     $this->get(route('listings.show', $this->listing))
         ->assertInertia(fn ($page) => $page->where('listing.isReported', true));
 });
+
+test('report needs a short reason', function (mixed $reason) {
+    $this->actingAs($this->user)
+        ->post(route('reports.store', $this->listing), ['reason' => $reason])
+        ->assertSessionHasErrors('reason');
+
+    expect(Report::count())->toBe(0);
+})->with(['leeg' => '', 'spaties' => '   ', 'te lang' => str_repeat('a', 256), 'lijst' => [['x']]]);
 
 test('user cannot report own article', function () {
     $this->actingAs($this->owner)

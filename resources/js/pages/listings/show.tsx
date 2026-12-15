@@ -208,20 +208,29 @@ export default function ShowListing({
 						<Form
 							{...ReportController.store.form(listing.id)}
 							options={{ preserveScroll: true }}
-							onBefore={() =>
-								confirm(
-									'Wil je dit artikel melden als ongepast?',
-								)
-							}
+							className="max-w-md space-y-3"
 						>
-							{({ processing }) => (
-								<Button
-									variant="outline"
-									size="sm"
-									disabled={processing}
-								>
-									Artikel melden
-								</Button>
+							{({ processing, errors }) => (
+								<>
+									<Label htmlFor="reason">
+										Artikel melden
+									</Label>
+									<Input
+										id="reason"
+										name="reason"
+										maxLength={255}
+										placeholder="Waarom is dit artikel ongepast?"
+										required
+									/>
+									<InputError message={errors.reason} />
+									<Button
+										variant="outline"
+										size="sm"
+										disabled={processing}
+									>
+										Melding versturen
+									</Button>
+								</>
 							)}
 						</Form>
 					))}
