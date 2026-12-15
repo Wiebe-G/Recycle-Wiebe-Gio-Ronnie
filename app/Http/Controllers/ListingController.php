@@ -7,11 +7,13 @@ use App\Http\Requests\UpdateListingRequest;
 use App\Models\Bid;
 use App\Models\Listing;
 use App\Models\Report;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,13 +22,53 @@ class ListingController extends Controller
     public function home(): Response
     {
         return Inertia::render('welcome', [
-            'listings' => $this->listingsForPage(6),
+            'listings' => $this->listingsForPage(Listing::latest()->limit(6)),
         ]);
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        return Inertia::render('listings/index', ['listings' => $this->listingsForPage()]);
+        // Foute filters in de URL worden gewoon overgeslagen.
+        $valid = Validator::make($request->query(), [
+            'q' => ['nullable', 'string', 'max:100'],
+            'min' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'max' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'sort' => ['nullable', 'string', 'in:newest,oldest,price_asc,price_desc,name_asc,name_desc'],
+            'hide_own' => ['nullable', 'boolean'],
+        ])->valid();
+
+        $filters = [
+            'q' => $valid['q'] ?? '',
+            'min' => $valid['min'] ?? '',
+            'max' => $valid['max'] ?? '',
+            'sort' => $valid['sort'] ?? 'newest',
+            'hide_own' => (bool) ($valid['hide_own'] ?? false),
+        ];
+
+        [$column, $direction] = match ($filters['sort']) {
+            'oldest' => ['created_at', 'asc'],
+            'price_asc' => ['price', 'asc'],
+            'price_desc' => ['price', 'desc'],
+            'name_asc' => ['name', 'asc'],
+            'name_desc' => ['name', 'desc'],
+            default => ['created_at', 'desc'],
+        };
+
+        // % en _ zijn jokers in LIKE, met een ! ervoor zijn het gewone tekens.
+        $search = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']).'%';
+
+        $query = Listing::query()
+            ->when($filters['q'] !== '', fn ($query) => $query->whereRaw("(name like ? escape '!' or description like ? escape '!')", [$search, $search]))
+            ->when($filters['min'] !== '', fn ($query) => $query->where('price', '>=', (float) $filters['min']))
+            ->when($filters['max'] !== '', fn ($query) => $query->where('price', '<=', (float) $filters['max']))
+            ->when($filters['hide_own'], fn ($query) => $query->where('owner_id', '!=', $request->user()->id))
+            ->orderBy($column, $direction)
+            ->orderByDesc('id');
+
+        return Inertia::render('listings/index', [
+            'listings' => $this->listingsForPage($query),
+            'filters' => $filters,
+        ]);
     }
 
     public function create(): Response
@@ -150,14 +192,13 @@ class ListingController extends Controller
     /**
      * Artikelen in het formaat dat de pagina's nodig hebben.
      *
+     * @param  Builder<Listing>  $query
      * @return Collection<int, array{id: int, name: string, description: string, price: float, owner: string, photo: string|null, isSold: bool}>
      */
-    private function listingsForPage(?int $limit = null): Collection
+    private function listingsForPage(Builder $query): Collection
     {
-        return Listing::with(['owner:id,name', 'images'])
+        return $query->with(['owner:id,name', 'images'])
             ->withExists('transactions')
-            ->latest()
-            ->when($limit, fn ($query) => $query->limit($limit))
             ->get()
             ->map(fn (Listing $listing) => [
                 'id' => $listing->id,
