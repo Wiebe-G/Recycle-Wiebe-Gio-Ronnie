@@ -3,6 +3,9 @@
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RejectBrokenInput;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottleAuth;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,9 +21,18 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => EnsureUserHasRole::class]);
 
+        $middleware->append([SecurityHeaders::class, RejectBrokenInput::class]);
+
+        // Na een nieuw wachtwoord worden alle andere apparaten uitgelogd.
+        $middleware->authenticateSessions();
+
+        // Alleen ons eigen domein, anders kan iemand de link in een wachtwoord-mail vervalsen.
+        $middleware->trustHosts();
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
+            ThrottleAuth::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

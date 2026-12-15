@@ -92,7 +92,11 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            // Per e-mail+IP tegen gericht raden, en per IP tegen spraying (1 wachtwoord op veel accounts).
+            return [
+                Limit::perMinute(5)->by($throttleKey),
+                Limit::perMinute(20)->by($request->ip()),
+            ];
         });
 
         RateLimiter::for('passkeys', function (Request $request) {

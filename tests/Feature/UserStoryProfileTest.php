@@ -48,3 +48,13 @@ test('changing name and email gives a confirmation', function () {
 
     expect($user->refresh()->name)->toBe('Nieuwe Naam');
 });
+
+test('name with broken characters is rejected', function () {
+    $user = User::factory()->create(['name' => 'Oud']);
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => "abc\xFF", 'email' => $user->email])
+        ->assertBadRequest();
+
+    expect($user->refresh()->name)->toBe('Oud');
+});

@@ -51,7 +51,7 @@ class BidController extends Controller
                 'price' => $bid->price,
                 'listing_id' => $listing->id,
             ]);
-        });
+        }, attempts: 5);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Je artikel is verkocht.']);
 

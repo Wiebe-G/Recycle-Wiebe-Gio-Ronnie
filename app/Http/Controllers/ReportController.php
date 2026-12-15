@@ -6,6 +6,7 @@ use App\Models\Listing;
 use App\Models\Report;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class ReportController extends Controller
@@ -24,11 +25,11 @@ class ReportController extends Controller
             'reason.max' => 'De reden mag maximaal 255 tekens zijn.',
         ]);
 
-        // Eén melding per klant per artikel.
-        Report::firstOrCreate(
+        // Eén melding per klant per artikel, ook als er twee keer tegelijk geklikt wordt.
+        Cache::lock("report-{$listing->id}-{$userId}", 10)->block(10, fn () => Report::firstOrCreate(
             ['listing_id' => $listing->id, 'user_id' => $userId],
             ['reason' => $validated['reason']],
-        );
+        ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Bedankt, je melding is opgeslagen.']);
 

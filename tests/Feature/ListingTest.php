@@ -65,3 +65,23 @@ test('saved article is in the overview and on the homepage', function () {
     $this->get(route('home'))
         ->assertInertia(fn ($page) => $page->where('listings.0.name', 'Oude racefiets'));
 });
+
+test('values that break the pages are rejected', function (string $field, string $value) {
+    $this->actingAs($this->user)
+        ->post(route('listings.store'), validListing([$field => $value]))
+        ->assertSessionHasErrors($field);
+
+    expect(Listing::count())->toBe(0);
+})->with([
+    'oneindige prijs' => ['price', '1e999'],
+    'te hoge prijs' => ['price', '1000001'],
+    'te lange omschrijving' => ['description', str_repeat('a', 5001)],
+]);
+
+test('special but valid characters still work', function () {
+    $this->actingAs($this->user)
+        ->post(route('listings.store'), validListing(['name' => "Café-stoel 😀 'nieuw'", 'description' => "Regel 1\nRegel 2 €"]))
+        ->assertSessionHasNoErrors();
+
+    $this->get(route('home'))->assertInertia(fn ($page) => $page->where('listings.0.name', "Café-stoel 😀 'nieuw'"));
+});
