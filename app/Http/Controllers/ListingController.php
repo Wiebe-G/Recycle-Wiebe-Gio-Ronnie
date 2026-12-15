@@ -148,11 +148,12 @@ class ListingController extends Controller
     /**
      * Artikelen in het formaat dat de pagina's nodig hebben.
      *
-     * @return Collection<int, array{id: int, name: string, description: string, price: float, owner: string, photo: string|null}>
+     * @return Collection<int, array{id: int, name: string, description: string, price: float, owner: string, photo: string|null, isSold: bool}>
      */
     private function listingsForPage(?int $limit = null): Collection
     {
         return Listing::with(['owner:id,name', 'images'])
+            ->withExists('transactions')
             ->latest()
             ->when($limit, fn ($query) => $query->limit($limit))
             ->get()
@@ -165,6 +166,7 @@ class ListingController extends Controller
                 'photo' => $listing->images->first()
                     ? Storage::url($listing->images->first()->url)
                     : null,
+                'isSold' => (bool) $listing->getAttribute('transactions_exists'),
             ]);
     }
 }

@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -90,11 +89,17 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasMany(Listing::class, 'owner_id');
     }
 
+    /** @return HasMany<Wallet, $this> */
+    public function wallets(): HasMany
+    {
+        return $this->hasMany(Wallet::class);
+    }
+
     /**
-     * Saldo in Recy's: alles in de wallet bij elkaar opgeteld.
+     * Het actuele saldo: de som van alle boekingen in de wallet.
      */
     public function balance(): int
     {
-        return (int) DB::table('wallet')->where('user_id', $this->id)->sum('amount');
+        return (int) $this->wallets()->sum('amount');
     }
 }

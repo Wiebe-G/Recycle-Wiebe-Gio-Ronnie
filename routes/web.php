@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('listings/{listing}', [ListingController::class, 'update'])->whereNumber('listing')->name('listings.update');
     Route::delete('listings/{listing}', [ListingController::class, 'destroy'])->whereNumber('listing')->name('listings.destroy');
     Route::post('listings/{listing}/bids', [BidController::class, 'store'])->whereNumber('listing')->name('bids.store');
+    Route::post('listings/{listing}/bids/{bid}/accept', [BidController::class, 'accept'])->whereNumber(['listing', 'bid'])->scopeBindings()->name('bids.accept');
 
     Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
 });

@@ -152,17 +152,45 @@ export default function ShowListing({
 							{bids.map((bid) => (
 								<li
 									key={bid.id}
-									className="grid grid-cols-3 gap-4 p-4"
+									className="flex flex-wrap items-center gap-4 p-4"
 								>
-									<span className="font-medium">
+									<span className="min-w-32 flex-1 font-medium">
 										{bid.bidder}
 									</span>
 									<span>
 										{Number(bid.price).toFixed(2)} Recy's
 									</span>
-									<span className="text-right text-sm text-muted-foreground">
+									<span className="text-sm text-muted-foreground">
 										{bid.date && formatDate(bid.date)}
 									</span>
+									{listing.isOwn && !listing.isSold && (
+										<Form
+											{...BidController.accept.form([
+												listing.id,
+												bid.id,
+											])}
+											options={{ preserveScroll: true }}
+											onBefore={() =>
+												confirm(
+													`Bod van ${bid.bidder} accepteren? Dit kun je niet terugdraaien.`,
+												)
+											}
+										>
+											{({ processing, errors }) => (
+												<>
+													<Button
+														size="sm"
+														disabled={processing}
+													>
+														Bod accepteren
+													</Button>
+													<InputError
+														message={errors.bid}
+													/>
+												</>
+											)}
+										</Form>
+									)}
 								</li>
 							))}
 						</ul>

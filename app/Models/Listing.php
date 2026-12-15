@@ -30,11 +30,17 @@ class Listing extends Model
         return $this->hasMany(Bid::class);
     }
 
+    /** @return HasMany<Transaction, $this> */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
     /**
      * Een artikel is verkocht als er een transactie van is.
      */
     public function isSold(): bool
     {
-        return Transaction::where('listing_id', $this->id)->exists();
+        return $this->transactions()->exists();
     }
 }
