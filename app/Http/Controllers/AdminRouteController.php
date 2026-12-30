@@ -14,8 +14,9 @@ class AdminRouteController extends Controller
      */
     public function users()
     {
+		$users = User::query()->get()->all();
         return Inertia::render('admin/Users', [
-			'users' => User::query()->get()->all()
+			'users' => $users
         ]);
     }
 }

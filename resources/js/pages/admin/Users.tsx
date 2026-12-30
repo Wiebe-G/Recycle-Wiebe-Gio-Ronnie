@@ -4,7 +4,7 @@ import User from "@/types/Interfaces";
 
 export default function Users(Users: User[]) {
 
-	console.log(Users.users);
+	console.log(Users);
 
     return (
         <>
