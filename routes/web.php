@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminRouteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\Medewerker\KlantBalansController;
@@ -23,8 +24,10 @@ Route::middleware(['auth', 'role:medewerker'])->prefix('medewerker')->name('mede
 });
 
 // Beheerder (Wiebe)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('/admin')->name('admin.')->group(function () {
     Route::inertia('/', 'admin/dashboard')->name('dashboard');
+    Route::get('/users', [AdminRouteController::class, 'users'])
+        ->name('users');
 });
 
 require __DIR__.'/settings.php';

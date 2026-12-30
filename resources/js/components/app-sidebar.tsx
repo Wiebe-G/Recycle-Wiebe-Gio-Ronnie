@@ -45,6 +45,7 @@ const menus: Record<Role, { label: string; items: NavItem[] }> = {
 		label: "Beheerder",
 		items: [
 			{ title: "Dashboard", href: adminDashboard(), icon: LayoutGrid },
+			{ title: "Gebruikers", href: "/admin/users", icon: LayoutGrid }
 		],
 	},
 };
