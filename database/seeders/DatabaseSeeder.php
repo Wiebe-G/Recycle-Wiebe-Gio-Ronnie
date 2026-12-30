@@ -8,9 +8,9 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Testaccounts voor elke rol. Wachtwoord: password (alleen om te testen).
-     */
+	/**
+	 * Testaccounts voor elke rol. Wachtwoord: password (alleen om te testen).
+	 */
     public function run(): void
     {
         // Nooit testaccounts met een simpel wachtwoord op de echte server.
@@ -24,17 +24,46 @@ class DatabaseSeeder extends Seeder
             ['Beheerder', 'beheerder@recycle.test', Role::ADMIN],
         ];
 
-        foreach ($accounts as [$name, $email, $role]) {
-            $user = User::updateOrCreate(
-                ['email' => $email],
-                ['name' => $name, 'password' => 'password'],
-            );
+		$CustRole = Role::create([
+			'id' => 1,
+			'name' => 'klant',
+		]);
 
-            if ($role) {
-                $user->roles()->firstOrCreate(['name' => $role]);
-            }
-        }
+		$EmpRole = Role::create([
+			'id' => 2,
+			'name' => 'medewerker'
+		]);
 
-        $this->call(TransactionSeeder::class);
+		$AdmRole = Role::create([
+			'id' => 3,
+			'name' => 'admin'
+		]);
+
+		User::create([
+			'name' => 'Klant',
+			'email' => 'klant@example.com',
+			'password' => bcrypt('password'),
+			'status' => 'actief',
+			'role_id' => $CustRole->id,
+		]);
+
+		User::create([
+			'name' => 'Medewerker',
+			'email' => 'medewerker@recyclo.nl',
+			'password' => bcrypt('password'),
+			'status' => 'actief',
+			'role_id' => $EmpRole->id,
+		]);
+
+		User::create([
+			'name' => 'Beheerder',
+			'email' => 'admin@recyclo.nl',
+			'password' => bcrypt('password'),
+			'status' => 'actief',
+			'role_id' => $AdmRole->id,
+		]);
+
+
+//        $this->call(TransactionSeeder::class);
     }
 }
